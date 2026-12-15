@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Requests – ONE NEXUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,700;62..125,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0a1a47;--blue:#1f56ff;--cyan:#1fc8e8;--bg:light-dark(#f4f7ff,#06112e);--card:light-dark(#fff,#0d1d4d);--ink:light-dark(#0a1a47,#e9efff);--line:light-dark(#dbe3f7,#22356e);--mute:light-dark(#55608a,#9fb0dc);--ok:#13a36b;--err:light-dark(#c4162a,#ff8a95)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif}
+h1,h2,h3{font-stretch:112%;font-weight:800;margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:inherit;border:2px solid var(--line)}
+.btn.close{background:var(--navy);color:#fff}:root .btn.close{background:light-dark(var(--navy),var(--cyan));color:light-dark(#fff,var(--navy))}
+.bar{background:var(--navy);color:#fff}
+.bar .in{max-width:1200px;margin:0 auto;padding:16px clamp(16px,3vw,32px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{font-weight:800;font-stretch:125%;font-size:20px}.mark span{color:var(--cyan)}
+.bar small{opacity:.7;margin-left:10px;font-weight:500;font-stretch:100%}
+main{max-width:1200px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 60px}
+[hidden]{display:none!important}
+.login{max-width:400px;margin:8vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px}
+.login h1{font-size:26px;margin-bottom:6px}.login p{color:var(--mute);margin:0 0 20px}
+label{display:block;font-weight:700;font-size:14px;margin-top:14px}
+input{display:block;width:100%;margin-top:6px;font:inherit;padding:11px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.msg{color:var(--err);font-weight:600;min-height:1.5em;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.stat b{display:block;font-size:34px;font-stretch:112%;line-height:1.1}.stat span{color:var(--mute);font-size:14px;font-weight:600}
+.stat.open b{color:var(--blue)}:root .stat.open b{color:light-dark(var(--blue),var(--cyan))}
+.filters{display:flex;gap:18px;flex-wrap:wrap;margin:22px 0 14px;align-items:center}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:inherit;padding:7px 16px;border-radius:999px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.filters input{max-width:260px;margin:0;padding:8px 14px;border-radius:999px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:110px minmax(0,1.4fr) minmax(0,1fr) 150px 84px;gap:14px;align-items:center;width:100%;padding:14px 18px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}.row:hover{background:light-dark(#f0f4ff,#12245a)}
+.row:focus-visible{outline:3px solid var(--cyan);outline-offset:-3px}
+.row .who b{display:block}.row .who span,.row .meta{color:var(--mute);font-size:14px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;text-align:center}
+.pill.Brochure{background:light-dark(#e3ebff,#1a2f73);color:light-dark(var(--blue),#9fc0ff)}
+.pill.Menu{background:light-dark(#dff7fc,#0b3a4a);color:light-dark(#087891,var(--cyan))}
+.pill.Open{background:light-dark(#fff1d6,#4a3510);color:light-dark(#9a5b00,#ffc861)}
+.pill.Closed{background:light-dark(#dcf5ea,#0d3a29);color:light-dark(#0b7a4e,#6fe0b0)}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+.drawer{position:fixed;inset:0;background:rgba(4,10,32,.55);display:flex;justify-content:flex-end;z-index:5}
+.panel{background:var(--card);width:min(620px,100%);height:100%;overflow:auto;padding:28px clamp(18px,4vw,36px)}
+.panel header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.panel h2{font-size:26px}.panel .sub{color:var(--mute);margin:6px 0 0}
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.quick a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:2px solid var(--line);text-decoration:none;color:inherit;font-weight:600;font-size:14px}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dt{color:var(--mute);font-size:14px;font-weight:600;padding-right:14px}dd{white-space:pre-wrap;overflow-wrap:anywhere}
+.actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .meta,.row .cat{display:none}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:26px}dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in"><div class="mark">ONE <span>NEXUS</span><small>Client requests</small></div><button class="btn ghost" id="logout" hidden style="color:#fff;border-color:#2a3d7a">Log out</button></div></div>
+
+<main>
+  <form class="login" id="login" hidden>
+    <h1>Admin login</h1>
+    <p>Sign in to see client requests.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="msg" id="lmsg" role="alert"></p>
+    <button class="btn" style="width:100%">Log in</button>
+  </form>
+
+  <section id="dash" hidden>
+    <div class="stats">
+      <div class="stat"><b id="cT">0</b><span>Total requests</span></div>
+      <div class="stat open"><b id="cO">0</b><span>Open</span></div>
+      <div class="stat"><b id="cC">0</b><span>Closed</span></div>
+    </div>
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Status" data-f="status"><button aria-pressed="true" data-v="">All</button><button aria-pressed="false" data-v="Open">Open</button><button aria-pressed="false" data-v="Closed">Closed</button></div>
+      <div class="seg" role="group" aria-label="Type" data-f="type"><button aria-pressed="true" data-v="">All types</button><button aria-pressed="false" data-v="Brochure">Brochure</button><button aria-pressed="false" data-v="Menu">Menu</button></div>
+      <input type="search" id="q" placeholder="Search name, business, phone…" aria-label="Search">
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+  <p class="msg" id="gmsg" role="alert"></p>
+</main>
+
+<div class="drawer" id="drawer" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="panel"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async()=>{
+const $=id=>document.getElementById(id);
+const LABELS={businessName:'Business name',contactName:'Contact person',phone:'Phone / WhatsApp',email:'Email',category:'Category',location:'Location',links:'Links',offerings:'Products / services',unique:'What makes it unique',targetCustomers:'Target customers',prices:'Prices / packages',offers:'Offers / discounts',language:'Brochure language',style:'Design style',usage:'Where it will be used',assets:'Logo & photos',itemCount:'Menu items (approx.)',message:'Additional message'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+let cfg;try{cfg=await (await fetch('/api/config')).json()}catch{}
+if(!cfg?.url||!cfg?.anonKey){$('gmsg').textContent='Supabase is not configured yet (SUPABASE_URL / SUPABASE_ANON_KEY).';return}
+const sb=supabase.createClient(cfg.url,cfg.anonKey);
+let rows=[],f={status:'',type:''};
+
+async function load(){
+ const {data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false});
+ if(error){$('gmsg').textContent='Could not load requests: '+error.message;return}
+ rows=data;render();
+}
+function render(){
+ $('cT').textContent=rows.length;$('cO').textContent=rows.filter(r=>r.status==='Open').length;$('cC').textContent=rows.filter(r=>r.status==='Closed').length;
+ const q=$('q').value.trim().toLowerCase();
+ const shown=rows.filter(r=>(!f.status||r.status===f.status)&&(!f.type||r.form_type===f.type)&&(!q||[r.business_name,r.contact_name,r.phone,r.email].join(' ').toLowerCase().includes(q)));
+ $('list').innerHTML=shown.length?shown.map(r=>`<button class="row" data-id="${r.id}"><span><span class="pill ${r.form_type}">${r.form_type}</span></span><span class="who"><b>${esc(r.business_name)}</b><span>${esc(r.contact_name)} · ${esc(r.phone)}</span></span><span class="cat meta">${esc(r.answers?.category)}</span><span class="meta">${fmt(r.created_at)}</span><span class="pill ${r.status}">${r.status}</span></button>`).join(''):'<p class="empty">No requests match these filters.</p>';
+}
+function open(id){
+ const r=rows.find(x=>x.id===id);if(!r)return;const a=r.answers||{};
+ const wa=r.phone.replace(/^\+/,'').replace(/^(?=[6-9]\d{9}$)/,'91');
+ $('panel').innerHTML=`<header><div><span class="pill ${r.form_type}">${r.form_type} request</span> <span class="pill ${r.status}">${r.status}</span><h2 id="dTitle" style="margin-top:10px">${esc(r.business_name)}</h2><p class="sub">${esc(r.contact_name)} · received ${fmt(r.created_at)}${r.closed_at&&r.status==='Closed'?' · closed '+fmt(r.closed_at):''}</p></div><button class="btn ghost" id="x" aria-label="Close details">✕</button></header>
+ <div class="quick"><a href="tel:${esc(r.phone)}">📞 Call</a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="mailto:${esc(r.email)}">✉️ Email</a></div>
+ <dl>${Object.keys(LABELS).filter(k=>a[k]!==undefined&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)).map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(Array.isArray(a[k])?a[k].join(', '):a[k])}</dd>`).join('')}</dl>
+ <div class="actions">${r.status==='Open'?`<button class="btn close" id="st" data-to="Closed">✓ Mark as Closed</button>`:`<button class="btn" id="st" data-to="Open">↺ Reopen request</button>`}</div><p class="msg" id="dmsg" role="alert"></p>`;
+ $('drawer').hidden=false;$('x').focus();
+ $('x').onclick=closeD;
+ $('st').onclick=async e=>{const to=e.currentTarget.dataset.to;e.currentTarget.disabled=true;
+  const {data,error}=await sb.from('requests').update({status:to,closed_at:to==='Closed'?new Date().toISOString():null}).eq('id',r.id).select().single();
+  if(error){$('dmsg').textContent='Could not update: '+error.message;e.currentTarget.disabled=false;return}
+  Object.assign(r,data);render();open(r.id)};
+}
+let lastRow=null;
+function closeD(){$('drawer').hidden=true;lastRow?.focus()}
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeD()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeD()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){lastRow=b;open(b.dataset.id)}});
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f[g.dataset.f]=b.dataset.v;render()}));
+$('q').addEventListener('input',render);
+
+async function showFor(session){
+ $('login').hidden=!!session;$('dash').hidden=!session;$('logout').hidden=!session;
+ if(session)load();
+}
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('lmsg').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+ if(error)$('lmsg').textContent=error.message==='Invalid login credentials'?'Wrong email or password.':error.message;});
+$('logout').onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((_e,s)=>showFor(s));
+const {data:{session}}=await sb.auth.getSession();showFor(session);
+})();
+</script>
+</body>
+</html>

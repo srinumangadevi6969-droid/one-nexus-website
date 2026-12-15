@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get Started – ONE NEXUS</title>
+<meta name="description" content="Request a business brochure or a digital menu from ONE NEXUS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,700;62..125,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0a1a47;--black:#000;--blue:#1f56ff;--cyan:#1fc8e8;--bg:light-dark(#fff,#06112e);--ink:light-dark(#0a1a47,#e9efff);--soft:light-dark(#eef3ff,#0d1d4d);--line:light-dark(#c9d5f5,#22356e);--err:light-dark(#c4162a,#ff8a95)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border-radius:999px;background:var(--blue);color:#fff;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 0 var(--navy)}
+.btn:hover{transform:translateY(1px);box-shadow:0 3px 0 var(--navy)}
+.btn[disabled]{opacity:.6;cursor:wait}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.top{background:var(--navy);color:#fff}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;flex-wrap:wrap}
+.mark{font-weight:800;font-stretch:125%;font-size:22px;text-decoration:none}.mark span{color:var(--cyan)}
+nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;flex-wrap:wrap}nav ul a{text-decoration:none;opacity:.85}
+.hero{padding:clamp(28px,6vw,64px) 0 clamp(40px,7vw,80px)}
+.hero h1{font-size:clamp(34px,5.6vw,64px);max-width:18ch}
+.hero p{max-width:56ch;opacity:.88;margin:16px 0 0}
+.tag{font-weight:700;font-stretch:125%;color:var(--cyan);opacity:1!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:-34px;position:relative}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:0 8px 24px rgba(0,10,42,.12)}
+.tab b{display:block;font-size:20px;font-stretch:112%}.tab span{font-size:14px;opacity:.75}
+.tab[aria-selected=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+form{margin:36px 0 80px}
+fieldset{border:0;padding:0;margin:0 0 34px}
+legend{font-weight:800;font-stretch:112%;font-size:22px;padding:0;margin-bottom:14px;border-bottom:2px solid var(--ink);width:100%;padding-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.full{grid-column:1/-1}
+label.f{display:block;font-weight:700;font-size:15px}
+.req{color:var(--blue)}:root .req{color:light-dark(var(--blue),var(--cyan))}
+.opt{font-weight:500;opacity:.6;font-size:13px}
+input[type=text],input[type=tel],input[type=email],input[type=url],input[type=number],select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:2px solid transparent;border-radius:10px;padding:12px 14px}
+textarea{min-height:96px;resize:vertical}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.choices label{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border:2px solid transparent;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:15px;font-weight:500}
+.choices label:has(input:checked){border-color:var(--blue);background:light-dark(#e3ebff,#14286a)}
+.choices input{accent-color:var(--blue);margin:0}
+.err{color:var(--err);font-size:14px;font-weight:600;margin:6px 0 0;min-height:0}
+.bad input,.bad select,.bad textarea{border-color:var(--err)}
+.bad .choices label{border-color:var(--err)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.submit{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.formerr{color:var(--err);font-weight:600}
+[hidden]{display:none!important}
+.done{position:fixed;inset:0;background:rgba(4,10,32,.72);display:grid;place-items:center;padding:20px;z-index:10;animation:fade .3s}
+.card{background:var(--navy);color:#fff;border-radius:20px;padding:clamp(28px,5vw,48px);max-width:520px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .5s cubic-bezier(.2,1.3,.4,1)}
+.tick{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;background:var(--cyan);display:grid;place-items:center}
+.tick path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .6s .25s forwards}
+.card h2{font-size:30px;margin-bottom:10px}.card p{opacity:.9;margin:0 0 24px}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.85);opacity:0}}@keyframes draw{to{stroke-dashoffset:0}}
+.foot{background:var(--black);color:#fff;padding:28px 0;font-size:14px}
+.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;opacity:.75}
+@media(max-width:640px){.grid,.tabs{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="mark" href="index.html">ONE <span>NEXUS</span></a>
+      <ul><li><a href="index.html#services">Services</a></li><li><a href="index.html#who">Who we help</a></li><li><a href="index.html#how">How we work</a></li><li><a href="index.html#contact">Contact</a></li></ul>
+    </nav>
+    <div class="hero">
+      <h1>Get started with ONE NEXUS</h1>
+      <p>Tell us about your business and what you need. Fields marked <span class="req" style="color:var(--cyan)">*</span> are required. Our team will review your request and get back to you.</p>
+      <p class="tag">UNITE • INNOVATE • DOMINATE</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Request type">
+    <button class="tab" role="tab" id="t-brochure" aria-controls="f-brochure" aria-selected="true"><b>Business Brochure</b><span>For WhatsApp, Instagram, website or print</span></button>
+    <button class="tab" role="tab" id="t-menu" aria-controls="f-menu" aria-selected="false"><b>Digital Menu</b><span>For restaurants, cafés and food businesses</span></button>
+  </div>
+  <form id="f-brochure" role="tabpanel" aria-labelledby="t-brochure" data-type="Brochure" novalidate></form>
+  <form id="f-menu" role="tabpanel" aria-labelledby="t-menu" data-type="Menu" novalidate hidden></form>
+</main>
+
+<div class="done" id="done" hidden role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="card">
+    <div class="tick"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M10 23 l8 8 l16 -18" fill="none" stroke="#0a1a47" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h2 id="doneTitle">Thank you!</h2>
+    <p>Your request has been sent successfully. The ONE NEXUS team will contact you within 24–48 hours.</p>
+    <a class="btn" href="index.html" style="background:var(--cyan);color:var(--navy);box-shadow:0 4px 0 #062a52">Back to home</a>
+  </div>
+</div>
+
+<footer class="foot"><div class="wrap"><span>© ONE NEXUS · onenexusdigi.com</span><span>UNITE • INNOVATE • DOMINATE</span></div></footer>
+
+<script src="forms.js"></script>
+<script>
+{
+const YN=['Yes, both','Logo only','Photos only','Neither'];
+const F={
+ Brochure:[
+  ['Your business',[
+   ['businessName','Business Name','text',1],
+   ['contactName','Owner / Contact Person Name','text',1],
+   ['phone','Mobile / WhatsApp Number','tel',1],
+   ['email','Email Address','email',1],
+   ['category','Business Category','select',1,['Food & Restaurant','Education','Retail & Shopping','Real Estate','Healthcare','Beauty & Fashion','Manufacturing','Professional Services','Other']],
+   ['location','Business Address / Location','text',1],
+   ['links','Website / Instagram / Facebook link','text',0,null,1]
+  ]],
+  ['What you offer',[
+   ['offerings','Products or services offered','textarea',1,null,1],
+   ['unique','What makes your business unique','textarea',1,null,1],
+   ['targetCustomers','Target customers','text',0,null,1],
+   ['prices','Prices or service packages','textarea',0,null,1],
+   ['offers','Special offers or discounts','text',0,null,1]
+  ]],
+  ['Brochure details',[
+   ['language','Brochure language','radio',1,['English','Telugu','Telugu + English'],1],
+   ['style','Design style','radio',1,['Premium & Luxury','Corporate & Professional','Modern & Creative','Simple & Elegant'],1],
+   ['usage','Where will you use the brochure?','checkbox',1,['WhatsApp','Instagram','Facebook','Website','Printing'],1],
+   ['assets','Do you have a logo and product photos?','radio',1,YN,1],
+   ['message','Additional message','textarea',0,null,1]
+  ]]
+ ],
+ Menu:[
+  ['Your restaurant',[
+   ['businessName','Business / Restaurant Name','text',1],
+   ['contactName','Owner Name','text',1],
+   ['phone','WhatsApp Number','tel',1],
+   ['email','Email Address','email',1],
+   ['category','Business Category','select',1,['Restaurant','Cafe','Cloud Kitchen','Bakery','Fast Food','Juice Centre','Food Truck','Catering Services','Other']],
+   ['location','Business Location / Address','text',1],
+   ['links','Instagram / Facebook link','text',0,null,1]
+  ]],
+  ['Menu details',[
+   ['itemCount','Number of menu items (approx.)','number',1],
+   ['assets','Do you have a logo and food photos?','radio',1,YN],
+   ['style','Preferred menu style','radio',1,['Premium & Luxury','Modern & Creative','Simple & Elegant'],1],
+   ['message','Additional message','textarea',0,null,1]
+  ]]
+ ]
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function field(pfx,[k,label,type,req,opts,full]){
+ const id=pfx+'-'+k,star=req?' <span class="req">*</span>':' <span class="opt">(optional)</span>',r=req?' required':'';
+ let inner;
+ if(type==='select')inner=`<select id="${id}" name="${k}"${r}><option value="">Select…</option>${opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+ else if(type==='textarea')inner=`<textarea id="${id}" name="${k}"${r} maxlength="2000"></textarea>`;
+ else if(type==='radio'||type==='checkbox')return `<div class="fld ${full?'full':''}" data-k="${k}" data-group="${type}"${req?' data-req':''} role="group" aria-labelledby="${id}-l"><span class="f" id="${id}-l" style="font-weight:700;font-size:15px">${esc(label)}${star}</span><div class="choices">${opts.map(o=>`<label><input type="${type}" name="${k}" value="${esc(o)}">${esc(o)}</label>`).join('')}</div><p class="err" id="${id}-e" aria-live="polite"></p></div>`;
+ else inner=`<input id="${id}" name="${k}" type="${type}"${r}${type==='tel'?' inputmode="tel" autocomplete="tel" placeholder="e.g. 98765 43210"':''}${type==='email'?' autocomplete="email" placeholder="name@example.com"':''}${type==='number'?' min="1" max="1000" inputmode="numeric"':''} maxlength="300">`;
+ return `<div class="fld ${full?'full':''}" data-k="${k}"><label class="f" for="${id}">${esc(label)}${star}</label>${inner}<p class="err" id="${id}-e" aria-live="polite"></p></div>`;
+}
+for(const [type,sections] of Object.entries(F)){
+ const form=document.querySelector(`form[data-type=${type}]`),pfx=type.toLowerCase();
+ form.innerHTML=sections.map(([title,fields])=>`<fieldset><legend>${title}</legend><div class="grid">${fields.map(f=>field(pfx,f)).join('')}</div></fieldset>`).join('')+
+  `<div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+   <div class="submit"><button class="btn" type="submit">Send ${type==='Menu'?'menu':'brochure'} request</button><p class="formerr" role="alert"></p></div>`;
+ ONX.bind(form);
+}
+/* tabs */
+const tabs=[...document.querySelectorAll('.tab')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);document.getElementById(b.getAttribute('aria-controls')).hidden=!on})}
+tabs.forEach(b=>b.addEventListener('click',()=>{show(b);history.replaceState(null,'',b.id==='t-menu'?'#menu':'#brochure')}));
+if(location.hash==='#menu')show(tabs[1]);
+}
+</script>
+</body>
+</html>
