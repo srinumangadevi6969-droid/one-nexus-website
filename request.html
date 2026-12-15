@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Get Started – ONE NEXUS</title>
 <meta name="description" content="Request a business brochure or a digital menu from ONE NEXUS.">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,700;62..125,800&display=swap" rel="stylesheet">
 <style>
@@ -61,13 +63,15 @@ textarea{min-height:96px;resize:vertical}
 .foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;opacity:.75}
 @media(max-width:640px){.grid,.tabs{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.tick path{stroke-dashoffset:0}}
+.mark img{display:block;height:52px;width:auto}@media(max-width:480px){.mark img{height:42px}}
+.tagline{letter-spacing:.28em;font-weight:700;font-stretch:112%}.tagline i{font-style:normal;color:#1f56ff;margin:0 .6em}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <nav aria-label="Main">
-      <a class="mark" href="index.html">ONE <span>NEXUS</span></a>
+      <a class="mark" href="index.html" aria-label="ONE NEXUS home"><img src="img/logo.png" width="544" height="120" alt="ONE NEXUS"></a>
       <ul><li><a href="index.html#services">Services</a></li><li><a href="index.html#who">Who we help</a></li><li><a href="index.html#how">How we work</a></li><li><a href="index.html#contact">Contact</a></li></ul>
     </nav>
     <div class="hero">
@@ -96,7 +100,7 @@ textarea{min-height:96px;resize:vertical}
   </div>
 </div>
 
-<footer class="foot"><div class="wrap"><span>© ONE NEXUS · onenexusdigi.com</span><span>UNITE • INNOVATE • DOMINATE</span></div></footer>
+<footer class="foot"><div class="wrap"><span>© ONE NEXUS · onenexusdigi.com</span><span class="tagline">UNITE<i>•</i>INNOVATE<i>•</i>DOMINATE</span></div></footer>
 
 <script src="forms.js"></script>
 <script>

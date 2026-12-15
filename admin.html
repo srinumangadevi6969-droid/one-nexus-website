@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Requests – ONE NEXUS</title>
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,700;62..125,800&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +25,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .bar small{opacity:.7;margin-left:10px;font-weight:500;font-stretch:100%}
 main{max-width:1200px;margin:0 auto;padding:24px clamp(16px,3vw,32px) 60px}
 [hidden]{display:none!important}
+body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
+.foot{background:#000;color:#fff;font-size:14px}.foot .in{max-width:1200px;margin:0 auto;padding:24px clamp(16px,3vw,32px);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;opacity:.8}
 .login{max-width:400px;margin:8vh auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px}
 .login h1{font-size:26px;margin-bottom:6px}.login p{color:var(--mute);margin:0 0 20px}
 label{display:block;font-weight:700;font-size:14px;margin-top:14px}
@@ -61,10 +65,12 @@ dt,dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
 dt{color:var(--mute);font-size:14px;font-weight:600;padding-right:14px}dd{white-space:pre-wrap;overflow-wrap:anywhere}
 .actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
 @media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.row .meta,.row .cat{display:none}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:26px}dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}}
+.mark img{display:block;height:52px;width:auto}@media(max-width:480px){.mark img{height:42px}}
+.tagline{letter-spacing:.28em;font-weight:700;font-stretch:112%}.tagline i{font-style:normal;color:#1f56ff;margin:0 .6em}
 </style>
 </head>
 <body>
-<div class="bar"><div class="in"><div class="mark">ONE <span>NEXUS</span><small>Admin dashboard</small></div><button class="btn ghost" id="logout" hidden style="color:#fff;border-color:#2a3d7a">Log out</button></div></div>
+<div class="bar"><div class="in"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><a class="mark" href="index.html" aria-label="ONE NEXUS home"><img src="img/logo.png" width="544" height="120" alt="ONE NEXUS"></a><small class="area">Admin dashboard</small></div><button class="btn ghost" id="logout" hidden style="color:#fff;border-color:#2a3d7a">Log out</button></div></div>
 
 <main>
   <form class="login" id="login" hidden>
@@ -92,6 +98,7 @@ dt{color:var(--mute);font-size:14px;font-weight:600;padding-right:14px}dd{white-
   </section>
   <p class="msg" id="gmsg" role="alert"></p>
 </main>
+<footer class="foot"><div class="in"><span>© ONE NEXUS · onenexusdigi.com</span><span class="tagline">UNITE<i>•</i>INNOVATE<i>•</i>DOMINATE</span></div></footer>
 
 <div class="drawer" id="drawer" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="panel"></div></div>
 
