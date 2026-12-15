@@ -45,6 +45,8 @@ input{display:block;width:100%;margin-top:6px;font:inherit;padding:11px 14px;bor
 .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;text-align:center}
 .pill.Brochure{background:light-dark(#e3ebff,#1a2f73);color:light-dark(var(--blue),#9fc0ff)}
 .pill.Menu{background:light-dark(#dff7fc,#0b3a4a);color:light-dark(#087891,var(--cyan))}
+.pill.Lead{background:light-dark(#efe6ff,#2e1d5c);color:light-dark(#5b2bd1,#c6adff)}
+.views{display:flex;gap:8px;margin-bottom:18px}.views button{border:2px solid var(--line);background:var(--card);color:inherit;padding:9px 20px;border-radius:999px;font-weight:700}.views button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}:root .views button[aria-pressed=true]{background:light-dark(var(--navy),var(--cyan));color:light-dark(#fff,var(--navy))}
 .pill.Open{background:light-dark(#fff1d6,#4a3510);color:light-dark(#9a5b00,#ffc861)}
 .pill.Closed{background:light-dark(#dcf5ea,#0d3a29);color:light-dark(#0b7a4e,#6fe0b0)}
 .empty{padding:40px;text-align:center;color:var(--mute)}
@@ -62,12 +64,12 @@ dt{color:var(--mute);font-size:14px;font-weight:600;padding-right:14px}dd{white-
 </style>
 </head>
 <body>
-<div class="bar"><div class="in"><div class="mark">ONE <span>NEXUS</span><small>Client requests</small></div><button class="btn ghost" id="logout" hidden style="color:#fff;border-color:#2a3d7a">Log out</button></div></div>
+<div class="bar"><div class="in"><div class="mark">ONE <span>NEXUS</span><small>Admin dashboard</small></div><button class="btn ghost" id="logout" hidden style="color:#fff;border-color:#2a3d7a">Log out</button></div></div>
 
 <main>
   <form class="login" id="login" hidden>
     <h1>Admin login</h1>
-    <p>Sign in to see client requests.</p>
+    <p>Sign in to see leads and client requests.</p>
     <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
     <p class="msg" id="lmsg" role="alert"></p>
@@ -75,15 +77,16 @@ dt{color:var(--mute);font-size:14px;font-weight:600;padding-right:14px}dd{white-
   </form>
 
   <section id="dash" hidden>
+    <div class="views" role="group" aria-label="Show"><button aria-pressed="true" data-view="leads">Leads</button><button aria-pressed="false" data-view="requests">Brochure / Menu requests</button></div>
     <div class="stats">
-      <div class="stat"><b id="cT">0</b><span>Total requests</span></div>
+      <div class="stat"><b id="cT">0</b><span id="cTl">Total leads</span></div>
       <div class="stat open"><b id="cO">0</b><span>Open</span></div>
       <div class="stat"><b id="cC">0</b><span>Closed</span></div>
     </div>
     <div class="filters">
       <div class="seg" role="group" aria-label="Status" data-f="status"><button aria-pressed="true" data-v="">All</button><button aria-pressed="false" data-v="Open">Open</button><button aria-pressed="false" data-v="Closed">Closed</button></div>
-      <div class="seg" role="group" aria-label="Type" data-f="type"><button aria-pressed="true" data-v="">All types</button><button aria-pressed="false" data-v="Brochure">Brochure</button><button aria-pressed="false" data-v="Menu">Menu</button></div>
-      <input type="search" id="q" placeholder="Search name, business, phone…" aria-label="Search">
+      <div class="seg" role="group" aria-label="Type" data-f="type" id="typeSeg" hidden><button aria-pressed="true" data-v="">All types</button><button aria-pressed="false" data-v="Brochure">Brochure</button><button aria-pressed="false" data-v="Menu">Menu</button></div>
+      <input type="search" id="q" placeholder="Search name, email, phone, message…" aria-label="Search">
     </div>
     <div class="list" id="list"></div>
   </section>
@@ -102,30 +105,43 @@ const fmt=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'s
 let cfg;try{cfg=await (await fetch('/api/config')).json()}catch{}
 if(!cfg?.url||!cfg?.anonKey){$('gmsg').textContent='Supabase is not configured yet (SUPABASE_URL / SUPABASE_ANON_KEY).';return}
 const sb=supabase.createClient(cfg.url,cfg.anonKey);
-let rows=[],f={status:'',type:''};
+let rows=[],f={status:'',type:''},view='leads';
+const isLead=()=>view==='leads';
 
 async function load(){
- const {data,error}=await sb.from('requests').select('*').order('created_at',{ascending:false});
- if(error){$('gmsg').textContent='Could not load requests: '+error.message;return}
+ $('gmsg').textContent='';rows=[];render();
+ const v=view,{data,error}=await sb.from(v).select('*').order('created_at',{ascending:false});
+ if(v!==view)return;
+ if(error){$('gmsg').textContent='Could not load '+v+': '+error.message;return}
  rows=data;render();
 }
 function render(){
  $('cT').textContent=rows.length;$('cO').textContent=rows.filter(r=>r.status==='Open').length;$('cC').textContent=rows.filter(r=>r.status==='Closed').length;
  const q=$('q').value.trim().toLowerCase();
+ if(isLead()){
+  const shown=rows.filter(r=>(!f.status||r.status===f.status)&&(!q||[r.name,r.email,r.phone,r.business,r.message].join(' ').toLowerCase().includes(q)));
+  $('list').innerHTML=shown.length?shown.map(r=>`<button class="row" data-id="${r.id}"><span><span class="pill Lead">Lead</span></span><span class="who"><b>${esc(r.name)}</b><span>${esc(r.email)}${r.phone?' · '+esc(r.phone):''}</span></span><span class="cat meta">${esc(r.business||r.message.slice(0,60))}</span><span class="meta">${fmt(r.created_at)}</span><span class="pill ${r.status}">${r.status}</span></button>`).join(''):'<p class="empty">No leads match these filters.</p>';
+  return;
+ }
  const shown=rows.filter(r=>(!f.status||r.status===f.status)&&(!f.type||r.form_type===f.type)&&(!q||[r.business_name,r.contact_name,r.phone,r.email].join(' ').toLowerCase().includes(q)));
  $('list').innerHTML=shown.length?shown.map(r=>`<button class="row" data-id="${r.id}"><span><span class="pill ${r.form_type}">${r.form_type}</span></span><span class="who"><b>${esc(r.business_name)}</b><span>${esc(r.contact_name)} · ${esc(r.phone)}</span></span><span class="cat meta">${esc(r.answers?.category)}</span><span class="meta">${fmt(r.created_at)}</span><span class="pill ${r.status}">${r.status}</span></button>`).join(''):'<p class="empty">No requests match these filters.</p>';
 }
 function open(id){
  const r=rows.find(x=>x.id===id);if(!r)return;const a=r.answers||{};
- const wa=r.phone.replace(/^\+/,'').replace(/^(?=[6-9]\d{9}$)/,'91');
- $('panel').innerHTML=`<header><div><span class="pill ${r.form_type}">${r.form_type} request</span> <span class="pill ${r.status}">${r.status}</span><h2 id="dTitle" style="margin-top:10px">${esc(r.business_name)}</h2><p class="sub">${esc(r.contact_name)} · received ${fmt(r.created_at)}${r.closed_at&&r.status==='Closed'?' · closed '+fmt(r.closed_at):''}</p></div><button class="btn ghost" id="x" aria-label="Close details">✕</button></header>
+ const wa=(r.phone||'').replace(/^\+/,'').replace(/^(?=[6-9]\d{9}$)/,'91');
+ const btn=r.status==='Open'?`<button class="btn close" id="st" data-to="Closed">✓ Mark as Closed</button>`:`<button class="btn" id="st" data-to="Open">↺ Reopen</button>`;
+ if(isLead()) $('panel').innerHTML=`<header><div><span class="pill Lead">Contact-form lead</span> <span class="pill ${r.status}">${r.status}</span><h2 id="dTitle" style="margin-top:10px">${esc(r.name)}</h2><p class="sub">${r.business?esc(r.business)+' · ':''}received ${fmt(r.created_at)}${r.closed_at&&r.status==='Closed'?' · closed '+fmt(r.closed_at):''}</p></div><button class="btn ghost" id="x" aria-label="Close details">✕</button></header>
+ <div class="quick"><a href="mailto:${esc(r.email)}">✉️ Email</a>${r.phone?`<a href="tel:${esc(r.phone)}">📞 Call</a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:''}</div>
+ <dl><dt>Name</dt><dd>${esc(r.name)}</dd><dt>Email</dt><dd>${esc(r.email)}</dd>${r.phone?`<dt>Phone / WhatsApp</dt><dd>${esc(r.phone)}</dd>`:''}${r.business?`<dt>Business</dt><dd>${esc(r.business)}</dd>`:''}<dt>Message</dt><dd>${esc(r.message)}</dd></dl>
+ <div class="actions">${btn}</div><p class="msg" id="dmsg" role="alert"></p>`;
+ else $('panel').innerHTML=`<header><div><span class="pill ${r.form_type}">${r.form_type} request</span> <span class="pill ${r.status}">${r.status}</span><h2 id="dTitle" style="margin-top:10px">${esc(r.business_name)}</h2><p class="sub">${esc(r.contact_name)} · received ${fmt(r.created_at)}${r.closed_at&&r.status==='Closed'?' · closed '+fmt(r.closed_at):''}</p></div><button class="btn ghost" id="x" aria-label="Close details">✕</button></header>
  <div class="quick"><a href="tel:${esc(r.phone)}">📞 Call</a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a><a href="mailto:${esc(r.email)}">✉️ Email</a></div>
  <dl>${Object.keys(LABELS).filter(k=>a[k]!==undefined&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)).map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(Array.isArray(a[k])?a[k].join(', '):a[k])}</dd>`).join('')}</dl>
- <div class="actions">${r.status==='Open'?`<button class="btn close" id="st" data-to="Closed">✓ Mark as Closed</button>`:`<button class="btn" id="st" data-to="Open">↺ Reopen request</button>`}</div><p class="msg" id="dmsg" role="alert"></p>`;
+ <div class="actions">${btn}</div><p class="msg" id="dmsg" role="alert"></p>`;
  $('drawer').hidden=false;$('x').focus();
  $('x').onclick=closeD;
  $('st').onclick=async e=>{const to=e.currentTarget.dataset.to;e.currentTarget.disabled=true;
-  const {data,error}=await sb.from('requests').update({status:to,closed_at:to==='Closed'?new Date().toISOString():null}).eq('id',r.id).select().single();
+  const {data,error}=await sb.from(view).update({status:to,closed_at:to==='Closed'?new Date().toISOString():null}).eq('id',r.id).select().single();
   if(error){$('dmsg').textContent='Could not update: '+error.message;e.currentTarget.disabled=false;return}
   Object.assign(r,data);render();open(r.id)};
 }
@@ -136,6 +152,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden
 $('list').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){lastRow=b;open(b.dataset.id)}});
 document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f[g.dataset.f]=b.dataset.v;render()}));
 $('q').addEventListener('input',render);
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.view===view)return;
+ document.querySelectorAll('.views button').forEach(x=>x.setAttribute('aria-pressed',x===b));view=b.dataset.view;
+ $('typeSeg').hidden=isLead();$('cTl').textContent=isLead()?'Total leads':'Total requests';
+ $('q').placeholder=isLead()?'Search name, email, phone, message…':'Search name, business, phone…';load()});
 
 async function showFor(session){
  $('login').hidden=!!session;$('dash').hidden=!session;$('logout').hidden=!session;

@@ -34,3 +34,35 @@ create policy "admin can update" on public.requests
 revoke update on public.requests from authenticated;
 grant update (status, closed_at) on public.requests to authenticated;
 grant select on public.requests to authenticated;
+
+-- ───────────── Day 11: contact-form leads ─────────────
+create table if not exists public.leads (
+  id         uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  status     text not null default 'Open' check (status in ('Open','Closed')),
+  name       text not null,
+  email      text not null,
+  phone      text not null default '',
+  business   text not null default '',
+  message    text not null,
+  closed_at  timestamptz
+);
+create index if not exists leads_created_idx on public.leads (created_at desc);
+
+-- same rules as requests: inserts only via /api/lead, only the admin can read / change status
+alter table public.leads enable row level security;
+
+drop policy if exists "admin can read" on public.leads;
+create policy "admin can read" on public.leads
+  for select to authenticated
+  using ((auth.jwt() ->> 'email') = 'onenexus789@gmail.com');
+
+drop policy if exists "admin can update" on public.leads;
+create policy "admin can update" on public.leads
+  for update to authenticated
+  using ((auth.jwt() ->> 'email') = 'onenexus789@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'onenexus789@gmail.com');
+
+revoke update on public.leads from authenticated;
+grant update (status, closed_at) on public.leads to authenticated;
+grant select on public.leads to authenticated;

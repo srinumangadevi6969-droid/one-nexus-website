@@ -147,6 +147,21 @@ nav ul a{text-decoration:none;opacity:.85}nav ul a:hover{opacity:1}
 .lines span{display:block;font-size:14px;font-weight:500;opacity:.7;font-stretch:100%}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:64px;font-size:14px;opacity:.7}
 @media(max-width:760px){.contact .grid{grid-template-columns:minmax(0,1fr)}}
+.cform{margin-top:56px;background:#0b1433;border:1px solid #1f2d5c;border-radius:18px;padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}
+.cform h3{grid-column:1/-1;font-size:clamp(22px,2.6vw,30px)}
+.cform .full{grid-column:1/-1}
+.cform label{display:block;font-weight:700;font-size:15px}
+.cform label i{color:var(--cyan);font-style:normal}
+.cform input,.cform textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid #2a3d7a;background:#06112e;color:#fff}
+.cform textarea{min-height:120px;resize:vertical}
+.cform input:focus-visible,.cform textarea:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.cform .bad input,.cform .bad textarea{border-color:#ff8a95}
+.cform .err,.cform .cmsg{color:#ff8a95;font-size:14px;font-weight:600;margin:4px 0 0;min-height:1.2em}
+.cform .cmsg.ok{color:#6fe0b0}
+.cform .hp{position:absolute;left:-9999px}
+.cform .send{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.cform .btn{box-shadow:0 4px 0 #000}
+@media(max-width:600px){.cform{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="contact" id="contact">
   <div class="wrap">
@@ -157,6 +172,16 @@ nav ul a{text-decoration:none;opacity:.85}nav ul a:hover{opacity:1}
         <a href="mailto:onenexus789@gmail.com"><span>Email</span>onenexus789@gmail.com</a>
       </div>
     </div>
+    <form class="cform" id="cform" novalidate aria-labelledby="cfTitle">
+      <h3 id="cfTitle">Send us a message</h3>
+      <div class="fld"><label for="cf-name">Your name <i aria-hidden="true">*</i></label><input id="cf-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="cf-name-e"><p class="err" id="cf-name-e" aria-live="polite"></p></div>
+      <div class="fld"><label for="cf-email">Email <i aria-hidden="true">*</i></label><input id="cf-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="cf-email-e"><p class="err" id="cf-email-e" aria-live="polite"></p></div>
+      <div class="fld"><label for="cf-phone">Phone / WhatsApp</label><input id="cf-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" aria-describedby="cf-phone-e"><p class="err" id="cf-phone-e" aria-live="polite"></p></div>
+      <div class="fld"><label for="cf-business">Business name</label><input id="cf-business" name="business" autocomplete="organization" maxlength="160"><p class="err"></p></div>
+      <div class="fld full"><label for="cf-message">How can we help? <i aria-hidden="true">*</i></label><textarea id="cf-message" name="message" maxlength="3000" required aria-describedby="cf-message-e"></textarea><p class="err" id="cf-message-e" aria-live="polite"></p></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="send full"><button class="btn" type="submit">Send message</button><p class="cmsg" id="cmsg" role="status"></p></div>
+    </form>
     <div class="foot"><span>© One Nexus · onenexusdigi.com</span><span>UNITE • INNOVATE • DOMINATE</span></div>
   </div>
 </section>
@@ -196,6 +221,25 @@ const who=[
  ['Growing local businesses','Teams ready for a second branch or a wider area.','growing','A restaurant owner beside rising paper bar charts','1.6deg']
 ];
 document.getElementById("whoGrid").innerHTML=who.map(([t,d,f,alt,r])=>`<figure style="--r:${r}"><img src="img/${f}.jpg" width="760" height="760" alt="${alt}" loading="lazy"><figcaption><h3>${t}</h3><p>${d}</p></figcaption></figure>`).join('');
+
+/* contact form → /api/lead (saved in Supabase "leads", Resend email alert) */
+const cf=document.getElementById('cform'),cmsg=document.getElementById('cmsg');
+const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,PHONE=/^(\+?91)?[6-9]\d{9}$/,INTL=/^\+\d{8,15}$/,clean=v=>v.replace(/[\s\-().]/g,'');
+const check=el=>{const v=el.value.trim();let m='';
+ if(el.required&&!v)m=el.name==='email'?'Email is required.':'This field is required.';
+ else if(v&&el.type==='email'&&!EMAIL.test(v))m='Enter a valid email address.';
+ else if(v&&el.type==='tel'&&!(PHONE.test(clean(v))||INTL.test(clean(v))))m='Enter a valid 10-digit mobile number.';
+ const f=el.closest('.fld');f.querySelector('.err').textContent=m;f.classList.toggle('bad',!!m);el.setAttribute('aria-invalid',!!m);return !m};
+const inputs=[...cf.querySelectorAll('.fld input,.fld textarea')];
+inputs.forEach(el=>el.addEventListener('blur',()=>{if(el.value||el.closest('.bad'))check(el)}));
+cf.addEventListener('submit',async e=>{e.preventDefault();cmsg.className='cmsg';cmsg.textContent='';
+ if(!inputs.map(check).every(Boolean)){cf.querySelector('.bad input,.bad textarea').focus();return}
+ const btn=cf.querySelector('button'),d=Object.fromEntries(new FormData(cf));btn.disabled=true;btn.textContent='Sending…';
+ try{const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Something went wrong.');
+  cf.reset();cmsg.className='cmsg ok';cmsg.textContent='Thank you! We received your message and will reply soon.';}
+ catch(err){cmsg.textContent=err.message+' Please try again, or WhatsApp us on +91 95817 19789.'}
+ finally{btn.disabled=false;btn.textContent='Send message'}});
 }
 </script>
 </body>
