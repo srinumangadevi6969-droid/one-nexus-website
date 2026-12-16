@@ -34,6 +34,8 @@ create policy "admin can update" on public.requests
 revoke update on public.requests from authenticated;
 grant update (status, closed_at) on public.requests to authenticated;
 grant select on public.requests to authenticated;
+-- server (/api/request) writes with the service-role key: newer Supabase projects need this granted explicitly
+grant select, insert on public.requests to service_role;
 
 -- ───────────── Day 11: contact-form leads ─────────────
 create table if not exists public.leads (
@@ -66,3 +68,4 @@ create policy "admin can update" on public.leads
 revoke update on public.leads from authenticated;
 grant update (status, closed_at) on public.leads to authenticated;
 grant select on public.leads to authenticated;
+grant select, insert on public.leads to service_role;
