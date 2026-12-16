@@ -1,5 +1,5 @@
 // POST /api/request  — saves a Brochure/Menu request in Supabase and emails an alert via Resend.
-// Needs env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERT_EMAIL
+// Needs env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERT_EMAIL (optional: RESEND_FROM, e.g. "ONE NEXUS <alerts@onenexusdigi.com>" once the domain is verified in Resend)
 
 const REQUIRED = {
   Brochure: ['businessName', 'contactName', 'phone', 'email', 'category', 'location', 'offerings', 'unique', 'language', 'style', 'usage', 'assets'],
@@ -80,7 +80,7 @@ module.exports = async (req, res) => {
         method: 'POST',
         headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'ONE NEXUS Requests <onboarding@resend.dev>', to: [ALERT_EMAIL], reply_to: a.email,
+          from: process.env.RESEND_FROM || 'ONE NEXUS <onboarding@resend.dev>', to: [ALERT_EMAIL], reply_to: a.email,
           subject: `New ${formType} request – ${a.businessName} (${a.contactName})`, html,
         }),
       });

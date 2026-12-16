@@ -1,5 +1,5 @@
 // POST /api/lead — saves a homepage contact-form lead in Supabase and emails an alert via Resend.
-// Needs env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERT_EMAIL
+// Needs env vars: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, ALERT_EMAIL (optional: RESEND_FROM, e.g. "ONE NEXUS <alerts@onenexusdigi.com>" once the domain is verified in Resend)
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PHONE = /^(\+?91)?[6-9]\d{9}$/, INTL = /^\+\d{8,15}$/;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
         method: 'POST',
         headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          from: 'ONE NEXUS Leads <onboarding@resend.dev>', to: [ALERT_EMAIL], reply_to: lead.email,
+          from: process.env.RESEND_FROM || 'ONE NEXUS <onboarding@resend.dev>', to: [ALERT_EMAIL], reply_to: lead.email,
           subject: `New lead – ${lead.name}${lead.business ? ' (' + lead.business + ')' : ''}`, html,
         }),
       });
